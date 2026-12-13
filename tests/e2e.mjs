@@ -71,11 +71,17 @@ const resultText = async (page) => ((await page.getByTestId('result').first().te
 /** 단추를 누르고 서버 응답을 기다린 뒤 result 글을 돌려준다 */
 async function act(page, locator, timeout = 40_000) {
   await locator.waitFor({ state: 'visible', timeout: 20_000 });
+  const before = await resultText(page).catch(() => '');
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST', { timeout }),
     locator.click(),
   ]);
-  await sleep(600);
+  // 다른 요청(이탈 기록 등)의 응답일 수 있으므로, result 글이 바뀔 때까지 최대 10초 더 기다린다
+  for (let i = 0; i < 20; i++) {
+    await sleep(500);
+    const now = await resultText(page).catch(() => '');
+    if (now && now !== before) return now;
+  }
   return resultText(page);
 }
 async function fillQuestion(page, q) {
@@ -302,7 +308,7 @@ try {
   // 출제자 응시 목록
   await s1.goto(contestUrl);
   const leaves = await s1.getByTestId('leave-count').allTextContents();
-  check('B14 출제자 응시 목록 leave-count(응시자1=2)', leaves.length === 3 && leaves.includes('2'), JSON.stringify(leaves));
+  check('B14 출제자 응시 목록 leave-count(응시자1=2)', JSON.stringify([...leaves].sort()) === JSON.stringify(['0', '0', '2']), JSON.stringify(leaves));
 
   // B10 제출 뒤 다시 응시 불가
   check('B10 제출 뒤 새 응시 단추 없음', (await p1.getByTestId('start-attempt').count()) === 0);
