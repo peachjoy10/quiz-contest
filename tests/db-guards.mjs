@@ -46,6 +46,24 @@ await attempt('같은 대회 두 번째 응시',
   `insert into qz_attempts (contest_id, player_id, question_order, choice_orders)
    select contest_id, player_id, question_order, choice_orders from qz_attempts limit 1`);
 await attempt('대회 길이 3분', "update qz_contests set ends_at = starts_at + interval '3 minutes' where now() < starts_at");
+// 리뷰어 지적 B2·B3(2026-12-13) — 직접 실행해 확인
+await attempt('응시 기록 지우기(다시 응시하려고)', 'delete from qz_attempts where id = (select min(id) from qz_attempts)');
+await attempt('프로필 지우기(역할을 다시 고르려고)', "delete from qz_profiles where user_id = (select user_id from qz_profiles where role = 'player' limit 1)");
+await attempt('시작한 대회 지우기', 'delete from qz_contests where id = (select min(id) from qz_contests where now() >= starts_at)');
+await attempt('제출 전 응시에 결과 꾸며 넣기(빠른 시각·999점)',
+  "update qz_attempts set submitted_at = started_at + interval '1 second', score = 999, is_late = false where id = (select min(id) from qz_attempts where submitted_at is null)");
+
+// 리뷰어 지적 B1: 시퀀스 권한
+const seq = await c.query(`
+  select c.relname, has_sequence_privilege('anon', c.oid, 'update') as anon_update,
+         has_sequence_privilege('authenticated', c.oid, 'usage') as auth_usage
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind = 'S' and c.relname like 'qz\\_%' order by 1`);
+for (const r of seq.rows) {
+  const bad = r.anon_update || r.auth_usage;
+  bad ? open++ : blocked++;
+  console.log(`${bad ? '!! 열림' : '막힘'}  시퀀스 ${r.relname} 권한 → anon update ${r.anon_update}, authenticated usage ${r.auth_usage}`);
+}
 await c.end();
 console.log(`\n결과: 막힘 ${blocked}, 뚫림 ${open}`);
 process.exitCode = open ? 1 : 0;
