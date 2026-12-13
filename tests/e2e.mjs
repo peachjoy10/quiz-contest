@@ -70,6 +70,7 @@ async function session(name) {
 const resultText = async (page) => ((await page.getByTestId('result').first().textContent()) ?? '').trim();
 /** 단추를 누르고 서버 응답을 기다린 뒤 result 글을 돌려준다 */
 async function act(page, locator, timeout = 20_000) {
+  await locator.waitFor({ state: 'visible', timeout: 20_000 });
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST', { timeout }),
     locator.click(),
@@ -146,7 +147,9 @@ try {
   }
   for (const q of GOOD) {
     const r = await act(s1, card(s1, q.body).getByTestId('question-approve'));
-    check(`A2 승인: ${q.body}`, r.startsWith('저장') && (await card(s1, q.body).getByTestId('question-approve').count()) === 0, r);
+    // 승인 뒤 화면이 새로 그려질 때까지 기다린 다음, 그 카드에 승인 단추가 없는지 본다
+    const gone = await card(s1, q.body).getByTestId('question-approve').waitFor({ state: 'detached', timeout: 15_000 }).then(() => true, () => false);
+    check(`A2 승인: ${q.body}`, r.startsWith('저장') && gone, r);
   }
 
   // A8 AI 초안(성공 또는 「실패」)
@@ -169,8 +172,9 @@ try {
   await s2.getByTestId('source-text').fill(SOURCE);
   await act(s2, s2.getByTestId('source-save'));
   for (const q of GOOD.slice(0, 4)) {
-    await fillQuestion(s2, q);
-    await act(s2, card(s2, q.body).getByTestId('question-approve'));
+    const saved = await fillQuestion(s2, q);
+    const ok = await act(s2, card(s2, q.body).getByTestId('question-approve'));
+    if (!saved.startsWith('저장') || !ok.startsWith('저장')) check(`출제자2 문항 준비: ${q.body}`, false, `${saved} / ${ok}`);
   }
 
   // B7 시작 전 응시

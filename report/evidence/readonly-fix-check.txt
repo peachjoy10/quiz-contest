@@ -1,0 +1,2 @@
+begin             → cannot execute SELECT FOR UPDATE in a read-only transaction
+begin read write  → 성공

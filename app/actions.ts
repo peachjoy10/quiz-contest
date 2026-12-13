@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { PoolClient } from "pg";
 import { generateDrafts } from "@/lib/ai";
 import { getMe, type Me } from "@/lib/auth";
-import { q, tx } from "@/lib/db";
+import { qw, tx } from "@/lib/db";
 import { approvalProblems } from "@/lib/rules";
 import { shuffle } from "@/lib/shuffle";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -86,7 +86,7 @@ export async function chooseRole(fd: FormData): Promise<ActionResult> {
   const role = fd.get("role");
   if (!name) return blocked("표시 이름을 넣어야 함");
   if (role !== "setter" && role !== "player") return blocked("역할을 골라야 함");
-  const rows = await q(
+  const rows = await qw(
     `insert into qz_profiles (user_id, display_name, role) values ($1, $2, $3)
      on conflict (user_id) do nothing returning user_id`,
     [me.userId, name, role],
@@ -115,7 +115,7 @@ export async function createContest(fd: FormData): Promise<ActionResult> {
   if (bad) return blocked(bad);
   try {
     // 시작 시각은 지금 이후(분 단위 입력을 고려해 1분 여유). 판정은 DB 시각으로.
-    const rows = await q<{ id: number }>(
+    const rows = await qw<{ id: number }>(
       `insert into qz_contests (setter_id, title, starts_at, ends_at)
        select $1, $2, $3, $4 where $3::timestamptz >= now() - interval '1 minute'
        returning id`,
@@ -139,7 +139,7 @@ export async function updateContest(fd: FormData): Promise<ActionResult> {
   const bad = checkTimes(starts, ends);
   if (bad) return blocked(bad);
   try {
-    const rows = await q(
+    const rows = await qw(
       `update qz_contests set title = $3, starts_at = $4, ends_at = $5
        where id = $1 and setter_id = $2 and now() < starts_at
          and $4::timestamptz >= now() - interval '1 minute'
@@ -464,7 +464,7 @@ export async function recordLeave(attemptIdRaw: unknown): Promise<number | null>
   const me = await getMe();
   const attemptId = toId(attemptIdRaw);
   if (!me || !attemptId) return null;
-  const rows = await q<{ leave_count: number }>(
+  const rows = await qw<{ leave_count: number }>(
     `update qz_attempts set leave_count = leave_count + 1
      where id = $1 and player_id = $2 and submitted_at is null returning leave_count`,
     [attemptId, me.userId],
