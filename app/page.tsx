@@ -1,69 +1,48 @@
-import Image from "next/image";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { LoginBox } from "@/components/login-box";
+import { getMe } from "@/lib/auth";
+import { q } from "@/lib/db";
+import { showKst } from "@/lib/time";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+type Row = { id: number; title: string; starts_at: Date; ends_at: Date; setter: string; status: string };
+
+export default async function Home() {
+  const me = await getMe();
+  if (me && !me.profile) redirect("/onboarding");
+  // 시작 전·진행 중·끝난 대회를 모두, 개수 제한 없이 보인다(공고 2.6.1 보완).
+  const contests = await q<Row>(
+    `select c.id, c.title, c.starts_at, c.ends_at, p.display_name as setter,
+            case when now() < c.starts_at then '시작 전' when now() < c.ends_at then '진행 중' else '끝남' end as status
+     from qz_contests c join qz_profiles p on p.user_id = c.setter_id
+     order by c.starts_at desc, c.id desc`,
+  );
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="space-y-6">
+      {!me && <LoginBox />}
+      {me?.profile?.role === "setter" && (
+        <Link data-testid="contest-new" href="/contests/new" className="inline-block rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-500">
+          대회 개최하기
+        </Link>
+      )}
+      <section className="space-y-2">
+        <h1 className="text-xl font-bold">대회 목록 ({contests.length}개)</h1>
+        {contests.length === 0 && <p className="text-slate-500">아직 대회가 없습니다.</p>}
+        <ul className="divide-y rounded-lg border bg-white">
+          {contests.map((c) => (
+            <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <Link data-testid="contest-link" href={`/contests/${c.id}`} className="font-medium text-blue-700 underline">
+                {c.title}
+              </Link>
+              <span className="text-xs text-slate-500">
+                [{c.status}] {showKst(c.starts_at)} ~ {showKst(c.ends_at)} · 출제자 {c.setter}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
