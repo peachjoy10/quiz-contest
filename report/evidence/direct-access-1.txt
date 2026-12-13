@@ -1,0 +1,19 @@
+c2af34b test: 승인 규칙과 한국 시각 해석 단위 시험
+막힘  외부인: qz_questions 정답 읽기  → 42501 permission denied for table qz_questions
+막힘  외부인: qz_profiles 읽기(역할·이름)  → 42501 permission denied for table qz_profiles
+막힘  외부인: qz_attempts 읽기  → 42501 permission denied for table qz_attempts
+막힘  외부인: qz_responses 읽기(남의 답안)  → 42501 permission denied for table qz_responses
+막힘  외부인: qz_contests 읽기(자료 포함)  → 42501 permission denied for table qz_contests
+막힘  응시자1: qz_questions 정답 읽기  → 42501 permission denied for table qz_questions
+막힘  응시자1: qz_profiles 읽기(역할·이름)  → 42501 permission denied for table qz_profiles
+막힘  응시자1: qz_attempts 읽기  → 42501 permission denied for table qz_attempts
+막힘  응시자1: qz_responses 읽기(남의 답안)  → 42501 permission denied for table qz_responses
+막힘  응시자1: qz_contests 읽기(자료 포함)  → 42501 permission denied for table qz_contests
+막힘  응시자1: 자기 역할을 setter로 바꾸기  → 42501 permission denied for table qz_profiles
+막힘  응시자1: 자기 프로필 새로 넣기  → 42501 permission denied for table qz_profiles
+막힘  응시자1: 자기 점수 20으로 바꾸기  → 42501 permission denied for table qz_attempts
+막힘  응시자1: 답안 넣기  → 42501 permission denied for table qz_responses
+막힘  응시자1: 대회 만들기  → 42501 permission denied for table qz_contests
+막힘  외부인: 문항 지우기  → 42501 permission denied for table qz_questions
+
+결과: 막힘 16, 뚫림 0
