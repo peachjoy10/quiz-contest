@@ -1,0 +1,12 @@
+# 고치기 전: 배포 앱
+94944ad docs: 클로드가 틀린 사례 ⑥~⑧ 기록
+build-sha: 6f673bc
+로그인 뒤 이동: /onboarding
+역할을 정한 직후 머리줄: 공정한 퀴즈 대회 역할 미정 로그아웃
+FAIL 머리줄에 「역할 미정」이 남음
+
+# 고친 뒤: 로컬 앱(작업 트리, app/actions.ts에 revalidatePath 추가)
+build-sha: local
+로그인 뒤 이동: /onboarding
+역할을 정한 직후 머리줄: 공정한 퀴즈 대회 시험용 신규 출제자 (출제자) 로그아웃
+PASS 머리줄에 이름·역할이 보임
