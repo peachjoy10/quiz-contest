@@ -14,7 +14,13 @@ export function parseKst(input: unknown): Date | null {
   else if (WITH_OFFSET.test(s)) iso = s;
   if (!iso) return null;
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? null : d;
+  if (Number.isNaN(d.getTime())) return null;
+  // 없는 날짜·시각(2월 31일, 24시 등)을 다음 날로 넘겨 받지 않도록, 적힌 날짜·시각이 그대로인지 확인
+  const [, y, mo, da, h, mi] = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso)!;
+  const offset = /([+-])(\d{2}):(\d{2})$/.exec(iso);
+  const offMin = offset ? (offset[1] === "-" ? -1 : 1) * (Number(offset[2]) * 60 + Number(offset[3])) : 0;
+  const wall = new Date(d.getTime() + offMin * 60_000).toISOString();
+  return wall.slice(0, 16) === `${y}-${mo}-${da}T${h}:${mi}` ? d : null;
 }
 
 const fmt = new Intl.DateTimeFormat("ko-KR", {

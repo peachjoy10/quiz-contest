@@ -60,13 +60,20 @@ export async function loginWithPassword(fd: FormData): Promise<ActionResult> {
 }
 
 export async function loginWithGithub(): Promise<void> {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+  // 배포에서는 Vercel이 주는 고정 주소로 돌아오게 한다(요청 헤더는 위조될 수 있음). 로컬에서만 헤더를 쓴다.
+  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  let base: string;
+  if (prod) {
+    base = `https://${prod}`;
+  } else {
+    const h = await headers();
+    const host = h.get("host") ?? "localhost:3000";
+    base = `${host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https"}://${host}`;
+  }
   const supabase = await supabaseServer();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "github",
-    options: { redirectTo: `${proto}://${host}/auth/callback` },
+    options: { redirectTo: `${base}/auth/callback` },
   });
   if (error || !data.url) redirect("/?login=failed");
   redirect(data.url);

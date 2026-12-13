@@ -50,3 +50,16 @@ test("시각 칸은 한국 시각으로 읽음", () => {
   assert.equal(parseKst(undefined), null);
   assert.equal(toLocalInput(new Date("2026-12-15T00:00:00Z")), "2026-12-15T09:00");
 });
+
+// 리뷰어 지적 B5·B6(2026-12-13) — 먼저 실패하는지 확인한 뒤 고침
+test("없는 날짜·시각은 받지 않음", () => {
+  assert.equal(parseKst("2026-02-31T09:00"), null);
+  assert.equal(parseKst("2026-12-15T24:00"), null);
+  assert.equal(parseKst("2026-13-01T09:00"), null);
+  assert.equal(parseKst("2026-02-30T09:00:00+09:00"), null);
+});
+
+test("근거 문장이 너무 짧으면(한두 글자) 막힘", () => {
+  assert.equal(approvalProblems({ ...ok, evidence: "." }, SRC).length, 1);
+  assert.equal(approvalProblems({ ...ok, evidence: "의" }, SRC).length, 1);
+});

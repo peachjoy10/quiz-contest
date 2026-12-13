@@ -237,7 +237,9 @@ try {
     });
     await sleep(500);
   }
-  check('B14 응시자에게 「2번 벗어났습니다」', (await p1.textContent('body')).includes('2번 벗어났습니다'));
+  check('B14 응시자에게 「2번 벗어났습니다」(바로)', (await p1.innerText('body')).includes('2번 벗어났습니다'));
+  // 이탈 기록 요청이 서버에서 모두 끝날 때까지 기다린 뒤 제출(서버 액션은 차례로 처리됨)
+  await p1.waitForLoadState('networkidle');
 
   // 정답 고르기
   const answer = async (page, rightCount) => {
@@ -293,7 +295,9 @@ try {
   console.log('     순위표:', JSON.stringify(lbRows));
   check('A6 외부인이 첫 화면→대회 화면에서 순위표 봄', lbRows.length === 2);
   check('A5 순위·점수·시간은 숫자만, 1위 응시자1 5점', lbRows.every((r) => /^\d+$/.test(r.rank + r.score + r.elapsed)) && lbRows[0]?.name === '응시자1' && lbRows[0]?.score === '5');
-  check('순위표에 이메일 없음', !(await anon.textContent('body')).includes('@'));
+  // 화면에 보이는 글과 HTML 원문 모두에서 이메일 꼴 문자열을 찾는다('@'만 찾으면 스크립트·CSS 글자에 걸림)
+  const emailLike = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/;
+  check('순위표에 이메일 없음', !emailLike.test(await anon.innerText('body')) && !emailLike.test(await anon.content()));
 
   // 출제자 응시 목록
   await s1.goto(contestUrl);

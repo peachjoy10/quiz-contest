@@ -49,8 +49,10 @@ export function AttemptForm(props: {
     const leave = () => {
       if (away.current || doneRef.current) return;
       away.current = true;
+      // 화면 안내는 바로 올리고(서버 요청은 차례로 처리되어 늦을 수 있음), 서버가 센 값이 오면 큰 쪽으로 맞춘다.
+      setLeaves((l) => l + 1);
       recordLeave(attemptId).then((n) => {
-        if (typeof n === "number") setLeaves(n);
+        if (typeof n === "number") setLeaves((l) => Math.max(l, n));
       });
     };
     const back = () => {

@@ -21,6 +21,7 @@ export function approvalProblems(d: Draft, sourceText: string): string[] {
   }
   const ev = norm(d.evidence);
   if (ev === "") problems.push("근거 문장이 없음");
+  else if (ev.replace(/[\s\p{P}]/gu, "").length < 5) problems.push("근거 문장이 너무 짧음(자료의 문장을 그대로 따와야 함)");
   else if (norm(sourceText) === "") problems.push("대회의 자료가 저장되지 않음");
   else if (!norm(sourceText).includes(ev)) problems.push("근거 문장이 대회의 자료에 그대로 있지 않음");
   if (norm(d.evidence_source) === "") problems.push("근거의 출처가 없음");
