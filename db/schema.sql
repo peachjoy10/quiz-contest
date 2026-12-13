@@ -59,20 +59,26 @@ create table if not exists public.qz_responses (
 
 -- ───────── 트리거: 서버 코드에 버그가 있어도 DB가 규칙을 지키게 함 ─────────
 
--- 역할·이름은 처음 정한 뒤 바꿀 수 없음(공고 2.1, 2.3-5)
+-- 역할·이름은 처음 정한 뒤 바꿀 수 없음. 지우고 다시 고르는 것도 막음(공고 2.1, 2.3-5)
 create or replace function public.qz_profiles_guard() returns trigger
 language plpgsql set search_path = public as $$
 begin
-  raise exception '막힘: 프로필(역할)은 바꿀 수 없음';
+  raise exception '막힘: 프로필(역할)은 바꾸거나 지울 수 없음';
 end $$;
 drop trigger if exists qz_profiles_guard on public.qz_profiles;
-create trigger qz_profiles_guard before update on public.qz_profiles
+create trigger qz_profiles_guard before update or delete on public.qz_profiles
   for each row execute function public.qz_profiles_guard();
 
--- 대회: 시작 뒤 수정 금지, 출제자 변경 금지(공고 2.2-3)
+-- 대회: 시작 뒤 수정·삭제 금지, 출제자 변경 금지(공고 2.2-3)
 create or replace function public.qz_contests_guard() returns trigger
 language plpgsql set search_path = public as $$
 begin
+  if tg_op = 'DELETE' then
+    if now() >= old.starts_at then
+      raise exception '막힘: 시작한 대회는 지울 수 없음';
+    end if;
+    return old;
+  end if;
   if new.setter_id <> old.setter_id or new.id <> old.id then
     raise exception '막힘: 대회의 출제자는 바꿀 수 없음';
   end if;
@@ -82,7 +88,7 @@ begin
   return new;
 end $$;
 drop trigger if exists qz_contests_guard on public.qz_contests;
-create trigger qz_contests_guard before update on public.qz_contests
+create trigger qz_contests_guard before update or delete on public.qz_contests
   for each row execute function public.qz_contests_guard();
 
 -- 문항: 그 대회 시작 뒤 추가·수정·삭제·승인 금지(공고 2.2-3)
@@ -105,10 +111,17 @@ drop trigger if exists qz_questions_guard on public.qz_questions;
 create trigger qz_questions_guard before insert or update or delete on public.qz_questions
   for each row execute function public.qz_questions_guard();
 
--- 응시: 누가·언제 시작했는지와 섞은 순서는 고정, 제출 결과는 한 번만(공고 2.2-4·5, 2.3-5)
+-- 응시: 누가·언제 시작했는지와 섞은 순서는 고정, 제출 결과는 한 번만, 지우기 금지(공고 2.2-4·5, 2.3-5)
+-- 제출할 때는 제출 시각 = 지금, 지각 여부 = 5분 초과 여부, 점수 = 맞힌 답안 수(지각이면 0)여야 함
 create or replace function public.qz_attempts_guard() returns trigger
 language plpgsql set search_path = public as $$
+declare
+  right_count integer;
+  late boolean;
 begin
+  if tg_op = 'DELETE' then
+    raise exception '막힘: 응시 기록은 지울 수 없음';
+  end if;
   if new.contest_id <> old.contest_id or new.player_id <> old.player_id
      or new.started_at <> old.started_at
      or new.question_order <> old.question_order or new.choice_orders <> old.choice_orders then
@@ -121,13 +134,24 @@ begin
        or new.leave_count <> old.leave_count) then
     raise exception '막힘: 제출한 응시는 바꿀 수 없음';
   end if;
-  if old.submitted_at is null and old.score is distinct from new.score and new.submitted_at is null then
+  if old.submitted_at is null and new.submitted_at is null
+     and (new.score is not null or new.is_late is not null) then
     raise exception '막힘: 점수는 제출할 때만 정해짐';
+  end if;
+  if old.submitted_at is null and new.submitted_at is not null then
+    late := now() > old.started_at + interval '300 seconds';
+    select count(*) into right_count
+      from public.qz_responses r join public.qz_questions q on q.id = r.question_id
+      where r.attempt_id = old.id and r.choice = q.correct_choice;
+    if new.submitted_at <> now() or new.is_late is distinct from late
+       or new.score is distinct from (case when late then 0 else right_count end) then
+      raise exception '막힘: 제출 결과가 서버 시각·답안과 맞지 않음';
+    end if;
   end if;
   return new;
 end $$;
 drop trigger if exists qz_attempts_guard on public.qz_attempts;
-create trigger qz_attempts_guard before update on public.qz_attempts
+create trigger qz_attempts_guard before update or delete on public.qz_attempts
   for each row execute function public.qz_attempts_guard();
 
 -- 답안: 제출한 응시의 답안은 추가·수정·삭제 금지(공고 2.2-4, 2.3-5)
@@ -157,6 +181,10 @@ alter table public.qz_responses enable row level security;
 
 revoke all on public.qz_profiles, public.qz_contests, public.qz_questions,
               public.qz_attempts, public.qz_responses from anon, authenticated;
+
+-- 번호 생성기(시퀀스) 권한도 회수(리뷰어 지적 B1, 2026-12-13 확인)
+revoke all on sequence public.qz_contests_id_seq, public.qz_questions_id_seq,
+                       public.qz_attempts_id_seq from anon, authenticated;
 
 revoke all on function public.qz_profiles_guard(), public.qz_contests_guard(),
                        public.qz_questions_guard(), public.qz_attempts_guard(),

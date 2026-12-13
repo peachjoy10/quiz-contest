@@ -1,0 +1,17 @@
+# 리뷰어 서브에이전트가 만든 검사 스크립트(scratchpad/cat.mjs, 18:30 작성) 원문 1~12행
+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
+const root = process.argv[2];
+const require = createRequire(path.join(root, "package.json"));
+const pg = require("pg");
+const env = Object.fromEntries(fs.readFileSync(path.join(root, ".env"), "utf8").split(/\r?\n/).filter(l => /^[A-Z_]+=/.test(l)).map(l => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^["']|["']$/g, "")]));
+const c = new pg.Client({ connectionString: env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+await c.connect();
+await c.query("set default_transaction_read_only = on"); await c.query("begin read only");
+const show = async (title, sql) => { const r = await c.query(sql); console.log("### " + title); console.table(r.rows); };
+await show("접속 역할", "select current_user, (select rolbypassrls from pg_roles where rolname=current_user) bypassrls");
+await show("RLS·정책 수", `select c.relname, c.relrowsecurity rls, c.relforcerowsecurity force, (select count(*) from pg_policies p where p.tablename=c.relname)::int policies
+  from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname like 'qz\_%' and c.relkind='r' order by 1`);
+
+# 같은 시각 커밋
+d342c09 wip: 고치기 전 — 리뷰어 지적 B1·B2 직접 확인(프로필·시작한 대회 삭제 통과, 시퀀스 권한 열림)
+# 그 뒤 db/schema.sql 적용 시도: node --env-file=.env scripts/db-apply.mjs

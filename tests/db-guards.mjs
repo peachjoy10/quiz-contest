@@ -8,7 +8,7 @@ await c.connect();
 let blocked = 0;
 let open = 0;
 async function attempt(label, sql, params = []) {
-  await c.query('begin');
+  await c.query('begin read write');
   try {
     const r = await c.query(sql, params);
     if (r.rowCount === 0) {

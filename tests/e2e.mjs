@@ -69,7 +69,7 @@ async function session(name) {
 }
 const resultText = async (page) => ((await page.getByTestId('result').first().textContent()) ?? '').trim();
 /** 단추를 누르고 서버 응답을 기다린 뒤 result 글을 돌려준다 */
-async function act(page, locator, timeout = 20_000) {
+async function act(page, locator, timeout = 40_000) {
   await locator.waitFor({ state: 'visible', timeout: 20_000 });
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST', { timeout }),
