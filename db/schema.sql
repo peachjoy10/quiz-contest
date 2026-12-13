@@ -189,4 +189,10 @@ revoke all on sequence public.qz_contests_id_seq, public.qz_questions_id_seq,
 revoke all on function public.qz_profiles_guard(), public.qz_contests_guard(),
                        public.qz_questions_guard(), public.qz_attempts_guard(),
                        public.qz_responses_guard() from public, anon, authenticated;
+-- 앞으로 public 스키마에 만들 테이블·시퀀스·함수에도 브라우저 역할이 권한을 자동으로 받지 않게 함
+-- (리뷰어 지적 B1의 「앞으로의 위험」, 2026-12-13 Supabase MCP로 적용)
+alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated;
+alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated;
+alter default privileges for role postgres in schema public revoke all on functions from anon, authenticated;
+
 -- 정책(policy)은 일부러 두지 않음: RLS가 켜진 채 정책이 없으면 anon/authenticated는 행을 하나도 볼 수 없음.
