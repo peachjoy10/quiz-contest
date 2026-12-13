@@ -1,0 +1,26 @@
+75369ac docs: README 코드 블록 닫는 줄 위치 바로잡음
+build-sha: 75369ac
+
+## 외부인 첫 화면 (/)
+① 이 화면에 있는 공고 표지 8개: login-email, login-password, login-submit, login-github, contest-link, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+
+## 외부인 대회 화면(응시·제출이 있는 대회) (/contests/12)
+① 이 화면에 있는 공고 표지 8개: result, leaderboard-row, rank, name, score, elapsed, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+
+## 출제자1 첫 화면 (/)
+① 이 화면에 있는 공고 표지 5개: logout, contest-new, contest-link, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+
+## 출제자1 대회 개최 화면 (/contests/new)
+① 이 화면에 있는 공고 표지 8개: logout, contest-title, contest-starts, contest-ends, contest-save, result, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+
+## 출제자1 자기 대회 화면(초안·승인한 문항·응시 목록) (/contests/12)
+① 이 화면에 있는 공고 표지 24개: logout, question-body, question-choice-1, question-choice-2, question-choice-3, question-choice-4, question-correct, question-save, source-text, source-save, ai-draft, question-criterion, question-evidence, question-evidence-source, question-approve, leave-count, result, leaderboard-row, rank, name, score, elapsed, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음
+
+## 응시자1 대회 화면(제출함) (/contests/12)
+① 이 화면에 있는 공고 표지 13개: logout, result, my-answers, my-score, my-answer-row, my-choice, leaderboard-row, rank, name, score, elapsed, build-sha, submitter
+② 공고에 없는 이름(오타 의심) 0개: 없음

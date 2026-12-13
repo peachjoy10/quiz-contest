@@ -20,3 +20,6 @@ session-export-*.zip
 Thumbs.db
 *.log
 .playwright-mcp/
+
+# 보고서 빌드 중간 파일
+report/build/

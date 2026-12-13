@@ -1,0 +1,5 @@
+# 사례: MCP 세션(「퀴즈 대회 순위표 확인」)이 19:20 무렵 '저장소 main의 최신 커밋은 ed2be49'라고 보고함 — 실제 커밋 시각
+$ git log --format='%h %ad %s' --date=format:'%Y-%m-%d %H:%M:%S' ed2be49~1..be744d2
+be744d2 2026-12-13 19:26:16 test: 배포 앱 전체 흐름 자동 시험 PASS 49, FAIL 0 기록, schema.sql에 기본 권한 회수 추가
+1d17da1 2026-12-13 19:15:08 chore: Playwright MCP, Supabase MCP 등록(.mcp.json, 키 없음 — Supabase는 브라우저 로그인으로 인증)
+ed2be49 2026-12-13 19:14:56 fix: 로그인·역할 고르기 뒤 머리줄(레이아웃)도 새로 그림(revalidatePath)

@@ -1,0 +1,46 @@
+@page { size: A4; margin: 25mm 22mm 22mm 22mm; }
+html { font-family: "Malgun Gothic", "맑은 고딕", sans-serif; font-size: 10.5pt; line-height: 1.65; color: #111; }
+body { margin: 0; }
+h1 { font-size: 16pt; margin: 0 0 14pt; }
+h2 { font-size: 12.5pt; margin: 16pt 0 6pt; break-after: avoid; }
+p { margin: 0 0 7pt; text-indent: 1em; text-align: justify; }
+section.chapter { break-before: page; }
+section.chapter:first-of-type { break-before: auto; }
+
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 9.5pt; border-top: 3px double #000; border-bottom: 3px double #000; break-inside: avoid; }
+caption { caption-side: top; text-align: center; font-weight: bold; padding-bottom: 4pt; }
+th, td { border-bottom: 1px solid #999; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+thead th { border-bottom: 1px solid #000; background: #f3f3f3; }
+
+figure { margin: 8pt 0 12pt; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 105mm; border: 1px solid #bbb; }
+figure img.small { max-height: 75mm; }
+figure img.mid { max-height: 90mm; }
+figure img.tall { max-height: 175mm; }
+figure img.er { border: none; max-height: 125mm; }
+figcaption { font-size: 9.5pt; font-weight: bold; margin-top: 4pt; }
+
+.case { border-left: 3px solid #555; padding: 2pt 0 2pt 9pt; margin: 4pt 0 10pt; break-inside: avoid; }
+.case p.what { text-indent: 0; }
+.case dl { display: grid; grid-template-columns: 22mm 1fr; gap: 2pt 6pt; margin: 4pt 0 0; font-size: 9.5pt; }
+.case dt { font-weight: bold; }
+.case dd { margin: 0; word-break: break-all; }
+
+.refs h1 { text-align: center; }
+ol.refs { padding-left: 0; list-style: none; counter-reset: r; }
+ol.refs li { counter-increment: r; padding-left: 2em; text-indent: -2em; margin-bottom: 4pt; }
+ol.refs li::before { content: counter(r) ". "; }
+
+/* 표제지와 목차 */
+.cover { height: 240mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; break-after: page; }
+.cover .title { margin-top: 55mm; font-size: 22pt; font-weight: bold; line-height: 1.4; }
+.cover table.info { width: 95mm; margin: 0 auto 10mm; border: none; font-size: 11.5pt; }
+.cover table.info td { border: none; padding: 3pt 6pt; }
+.cover table.info td:first-child { text-align: justify; text-align-last: justify; width: 22mm; }
+.toc h1 { text-align: center; }
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc li { display: flex; align-items: baseline; margin: 2.5pt 0; }
+.toc li.l2 { padding-left: 1.5em; font-size: 9.8pt; }
+.toc li .t { white-space: nowrap; }
+.toc li .dots { flex: 1; border-bottom: 1px dotted #777; margin: 0 4pt; transform: translateY(-3pt); }
+.toc li .p { min-width: 2em; text-align: right; }

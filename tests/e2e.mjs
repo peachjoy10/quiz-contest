@@ -44,6 +44,10 @@ function check(id, ok, detail = '') {
   ok ? pass++ : fail++;
   console.log(`${stamp()} ${ok ? 'PASS' : 'FAIL'} ${id}${detail ? ' — ' + detail : ''}`);
 }
+// SHOTS=폴더 를 주면 길목마다 전체 화면을 찍는다(보고서용)
+const shot = async (page, name) => {
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true });
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (when, label) => {
   const ms = when - Date.now();
@@ -158,6 +162,7 @@ try {
     check(`A2 승인: ${q.body}`, r.startsWith('저장') && gone, r);
   }
 
+  await shot(s1, 'app-1-setter-contest');
   // A8 AI 초안(성공 또는 「실패」)
   const ai = await act(s1, s1.getByTestId('ai-draft'), 70_000);
   check('A8 AI 초안 → 초안 생김 또는 실패 안내', ai.startsWith('저장') || ai.startsWith('실패'), ai.slice(0, 120));
@@ -185,6 +190,7 @@ try {
 
   // B7 시작 전 응시
   await p1.goto(contestUrl);
+  await shot(p1, 'app-2-blocked-before-start');
   check('B7 시작 전 응시 시작 막힘', (await act(p1, p1.getByTestId('start-attempt'))).startsWith('막힘'));
 
   await until(start.getTime() + 3_000, '대회 시작');
@@ -243,6 +249,7 @@ try {
     });
     await sleep(500);
   }
+  await shot(p1, 'app-3-attempt');
   check('B14 응시자에게 「2번 벗어났습니다」(바로)', (await p1.innerText('body')).includes('2번 벗어났습니다'));
   // 이탈 기록 요청이 서버에서 모두 끝날 때까지 기다린 뒤 제출(서버 액션은 차례로 처리됨)
   await p1.waitForLoadState('networkidle');
@@ -261,6 +268,7 @@ try {
   };
   await answer(p1, 5);
   const r1 = await act(p1, p1.getByTestId('submit-answers'));
+  await shot(p1, 'app-4-submitted');
   check('A3 제출 → result 「제출」', r1.startsWith('제출'), r1);
   check('B11 제출 뒤 제출 단추 없음', (await p1.getByTestId('submit-answers').count()) === 0);
 
@@ -277,6 +285,7 @@ try {
   // A4, B15 내 답안(공개 전)
   await p1.goto(contestUrl);
   const mine = p1.getByTestId('my-answers');
+  await shot(p1, 'app-5-my-answers-before');
   check('A4 내 점수 5', ((await mine.getByTestId('my-score').textContent()) ?? '').trim() === '5');
   const rows = mine.getByTestId('my-answer-row');
   check('A4 내 답안 행 5개, my-choice 5개', (await rows.count()) === 5 && (await mine.getByTestId('my-choice').count()) === 5);
@@ -299,6 +308,7 @@ try {
     });
   }
   console.log('     순위표:', JSON.stringify(lbRows));
+  await shot(anon, 'app-6-leaderboard-anon');
   check('A6 외부인이 첫 화면→대회 화면에서 순위표 봄', lbRows.length === 2);
   check('A5 순위·점수·시간은 숫자만, 1위 응시자1 5점', lbRows.every((r) => /^\d+$/.test(r.rank + r.score + r.elapsed)) && lbRows[0]?.name === '응시자1' && lbRows[0]?.score === '5');
   // 화면에 보이는 글과 HTML 원문 모두에서 이메일 꼴 문자열을 찾는다('@'만 찾으면 스크립트·CSS 글자에 걸림)
@@ -308,6 +318,7 @@ try {
   // 출제자 응시 목록
   await s1.goto(contestUrl);
   const leaves = await s1.getByTestId('leave-count').allTextContents();
+  await shot(s1, 'app-7-setter-attempts');
   check('B14 출제자 응시 목록 leave-count(응시자1=2)', JSON.stringify([...leaves].sort()) === JSON.stringify(['0', '0', '2']), JSON.stringify(leaves));
 
   // B10 제출 뒤 다시 응시 불가
@@ -319,6 +330,7 @@ try {
   check('B12 제한 시간 뒤에도 문항과 선택지 남아 있음', (await p3.getByTestId('attempt-question').count()) === 5 && (await p3.getByTestId('answer-choice').count()) === 20);
   await answer(p3, 5);
   const r3 = await act(p3, p3.getByTestId('submit-answers'));
+  await shot(p3, 'app-8-late');
   check('B12 지각 제출 → result 「지각」', r3.startsWith('지각'), r3);
   await anon.reload();
   check('B12 지각은 순위표 제외', !(await anon.getByTestId('leaderboard-row').allTextContents()).join(' ').includes('응시자3'));
@@ -333,6 +345,7 @@ try {
   // B16 정답 공개 뒤
   await until(reveal.getTime() + 3_000, '정답 공개 시각');
   await p1.goto(contestUrl);
+  await shot(p1, 'app-9-my-answers-after');
   check('B16 공개 뒤 correct-choice 5개', (await p1.getByTestId('correct-choice').count()) === 5);
 } catch (e) {
   fail++;

@@ -1,0 +1,48 @@
+$ git log -1 --oneline
+75369ac docs: README 코드 블록 닫는 줄 위치 바로잡음
+$ grep -rhoE 'data-testid="[^"]+"' app components | sort | uniq -c
+      1 data-testid="ai-draft"
+      1 data-testid="answer-choice"
+      1 data-testid="attempt-question"
+      1 data-testid="build-sha"
+      1 data-testid="contest-ends"
+      1 data-testid="contest-link"
+      1 data-testid="contest-new"
+      1 data-testid="contest-save"
+      1 data-testid="contest-starts"
+      1 data-testid="contest-title"
+      1 data-testid="correct-choice"
+      1 data-testid="elapsed"
+      1 data-testid="leaderboard-row"
+      1 data-testid="leave-count"
+      1 data-testid="login-email"
+      1 data-testid="login-github"
+      1 data-testid="login-password"
+      1 data-testid="login-submit"
+      1 data-testid="logout"
+      1 data-testid="my-answer-row"
+      1 data-testid="my-answers"
+      1 data-testid="my-choice"
+      1 data-testid="my-score"
+      1 data-testid="name"
+      1 data-testid="question-approve"
+      1 data-testid="question-save"
+      1 data-testid="rank"
+      1 data-testid="result"
+      1 data-testid="score"
+      1 data-testid="source-save"
+      1 data-testid="source-text"
+      1 data-testid="start-attempt"
+      1 data-testid="submit-answers"
+      1 data-testid="submitter"
+$ grep -rhoE 'data-testid=\{[^}]+\}|\{\.\.\.t\("[^"]+"\)\}|t\(`[^`]+`\)' app components
+      1 t(`choice_${i}`)
+      1 t(`question-choice-${i}`)
+      1 {...t("question-body")}
+      1 {...t("question-correct")}
+      1 {...t("question-criterion")}
+      1 {...t("question-evidence")}
+      1 {...t("question-evidence-source")}
+공고에 없는 이름: [^
+코드에 없는 공고 표지: my-answers-link, leaderboard-link
+  (주: 위 「[^」는 이 파일 안의 명령 줄 정규식 글자를 읽은 것으로 실제 표지가 아님. my-answers-link, leaderboard-link는 내 답안·순위표가 대회 화면에 있어 두지 않음 — 공고 2.6.7·2.6.8)
