@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 
 type Row = { id: number; title: string; starts_at: Date; ends_at: Date; setter: string; status: string };
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ login_error?: string }> }) {
+  const { login_error } = await searchParams;
   const me = await getMe();
   if (me && !me.profile) redirect("/onboarding");
   // 시작 전·진행 중·끝난 대회를 모두, 개수 제한 없이 보인다(공고 2.6.1 보완).
@@ -21,7 +22,7 @@ export default async function Home() {
   );
   return (
     <div className="space-y-6">
-      {!me && <LoginBox />}
+      {!me && <LoginBox error={typeof login_error === "string" ? login_error.slice(0, 200) : undefined} />}
       {me?.profile?.role === "setter" && (
         <Link data-testid="contest-new" href="/contests/new" className="inline-block rounded bg-blue-600 px-3 py-2 text-white hover:bg-blue-500">
           대회 개최하기

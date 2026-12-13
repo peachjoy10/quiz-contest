@@ -1,0 +1,6 @@
+a8ed3eb fix: 응시 화면 이탈 횟수 안내를 바로 올림, 없는 날짜 거부, 너무 짧은 근거 문장 승인 막기, 깃허브 복귀 주소를 배포 주소로 고정
+build-sha: a8ed3eb
+이동한 곳: https://github.com/login
+client_id 있음: true
+깃허브가 돌려보낼 주소(redirect_uri): https://rerpsmzbwqqixzgvtskt.supabase.co/auth/v1/callback
+PASS 깃허브 인증 화면으로 이어짐
