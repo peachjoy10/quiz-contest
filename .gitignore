@@ -1,0 +1,22 @@
+# 키와 비밀번호 (절대 커밋하지 않음 — 공고 3.2절 3번)
+.env
+.env.*
+!.env.example
+
+# Next.js / Node
+node_modules/
+.next/
+out/
+build/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# 대화 기록 내보내기 (저장소에 넣지 않음 — 공고 4.1절 6번)
+session-export-*.zip
+
+# 기타
+.DS_Store
+Thumbs.db
+*.log
+.playwright-mcp/
