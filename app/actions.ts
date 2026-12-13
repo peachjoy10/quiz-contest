@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { PoolClient } from "pg";
@@ -56,6 +57,7 @@ export async function loginWithPassword(fd: FormData): Promise<ActionResult> {
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return blocked("이메일 또는 비밀번호가 맞지 않음");
+  revalidatePath("/", "layout"); // 머리줄(레이아웃)의 로그인 정보도 새로 그리게
   return { result: "로그인함", redirectTo: "/" };
 }
 
@@ -99,6 +101,7 @@ export async function chooseRole(fd: FormData): Promise<ActionResult> {
     [me.userId, name, role],
   );
   if (rows.length === 0) return blocked("역할은 이미 정했으며 바꿀 수 없음");
+  revalidatePath("/", "layout"); // 머리줄의 「역할 미정」이 남지 않게
   return { result: "역할을 정함", redirectTo: "/" };
 }
 
