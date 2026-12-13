@@ -1,0 +1,6 @@
+# 이메일 검사 오판 확인: curl http://localhost:3000/contests/5 (외부인)
+53a0f77 docs: 클로드가 틀린 사례 ③~⑤ 기록(리뷰어 읽기 전용 설정 누출, 트리거 삭제 공백, 시험 중 DB 변경)
+'@' 개수(HTML 전체): 3 / 이메일 꼴 문자열 0개 / gmail 0
+adataOutlet\",\"children\":\"$@3a\"},\"$31\",\"$38\",1]},\"$3
+ight:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:da
+\"__next_builtin__not-found.js@boundary\"},null,\"$94\",1],\"

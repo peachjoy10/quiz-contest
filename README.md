@@ -2,7 +2,7 @@
 
 제출자: 1933 김지유 · 기말 과제(공고: `docs/기말 과제 공고 261126.md`, 보완 `docs/기말 과제 공고 261204 보완 6건.md`)
 
-- **앱 주소**: (배포 뒤 적음)
+- **앱 주소**: https://quiz-contest-5ff2.vercel.app
 - **저장소**: https://github.com/peachjoy10/quiz-contest
 
 ## 쓰는 법
