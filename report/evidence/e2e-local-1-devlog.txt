@@ -1,0 +1,52 @@
+# 로컬 개발 서버 기록 발췌(npm run dev, 고치기 전 판). 같은 시각 커밋:
+204c807 test: 전체 흐름 자동 시험, publishable 키 직접 접근 시험, DB 트리거 시험, README 초안
+# (dev.log 129~177행 — 출제자2가 대회 2의 문항을 승인하는 중)
+ GET /contests/2 200 in 4.4s (next.js: 24ms, proxy.ts: 322ms, application-code: 4.0s)
+ GET /contests/2 200 in 3.4s (next.js: 22ms, proxy.ts: 881ms, application-code: 2.5s)
+ POST /contests/2 200 in 3.6s (next.js: 32ms, proxy.ts: 886ms, application-code: 2.7s)
+  └─ ƒ approveQuestion({}) in 2668ms app/actions.ts
+ GET /contests/2 200 in 3.0s (next.js: 28ms, proxy.ts: 906ms, application-code: 2.1s)
+ POST /contests/2 200 in 3.2s (next.js: 11ms, proxy.ts: 898ms, application-code: 2.3s)
+  └─ ƒ saveQuestion({}) in 2320ms app/actions.ts
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\C:\\Users\\지유\\quiz-contest\\node_modules\\@supabase\\supabase-js\\migrations").
+ GET /contests/2 200 in 3.6s (next.js: 24ms, proxy.ts: 828ms, application-code: 2.7s)
+ POST /contests/2 200 in 3.2s (next.js: 22ms, proxy.ts: 894ms, application-code: 2.3s)
+  └─ ƒ approveQuestion({}) in 2270ms app/actions.ts
+ GET /contests/2 200 in 3.0s (next.js: 25ms, proxy.ts: 351ms, application-code: 2.7s)
+ POST /contests/2 200 in 4.4s (next.js: 10ms, proxy.ts: 374ms, application-code: 4.0s)
+  └─ ƒ saveQuestion({}) in 3971ms app/actions.ts
+ GET /contests/2 200 in 2.5s (next.js: 19ms, proxy.ts: 356ms, application-code: 2.1s)
+ POST /contests/2 200 in 3.4s (next.js: 27ms, proxy.ts: 856ms, application-code: 2.5s)
+  └─ ƒ approveQuestion({}) in 2524ms app/actions.ts
+error: cannot execute SELECT FOR UPDATE in a read-only transaction
+    at async lockOwnContest (app\actions.ts:158:13)
+    at async (app\actions.ts:214:19)
+    at async tx (lib\db.ts:36:17)
+    at async saveQuestion (app\actions.ts:213:12)
+  156 | /** 출제자 본인의, 아직 시작하지 않은 대회인지 잠그고 확인 */
+  157 | async function lockOwnContest(c: PoolClient, contestId: number, userId: string) {
+> 158 |   const r = await c.query<{ setter_id: string; started: boolean; source_text: string }>(
+      |             ^
+  159 |     `select setter_id, now() >= starts_at as started, source_text
+  160 |      from qz_contests where id = $1 for update`,
+  161 |     [contestId], {
+  length: 129,
+  severity: 'ERROR',
+  code: '25006',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'utility.c',
+  line: '407',
+  routine: 'PreventCommandIfReadOnly'
+}
+ POST /contests/2 200 in 2.5s (next.js: 13ms, proxy.ts: 313ms, application-code: 2.2s)
+  └─ ƒ saveQuestion({}) in 2187ms app/actions.ts
