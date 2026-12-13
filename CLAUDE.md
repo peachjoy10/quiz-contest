@@ -8,7 +8,7 @@
 
 ## 기술 스택
 - Next.js(App Router, TypeScript) → Vercel 배포(기본 브랜치 `main`)
-- Supabase: 로그인(깃허브 OAuth + 채점용 이메일·비밀번호)만 supabase-js로, 데이터는 서버에서 `pg`로 `DATABASE_URL`(트랜잭션 풀러 6543) 사용
+- Supabase: 로그인(깃허브 OAuth + 채점용 이메일·비밀번호)만 supabase-js로, 데이터는 서버에서 `pg`로 `DATABASE_URL`(트랜잭션 풀러 6543) 사용. **쓰기는 반드시 `tx()`/`qw()`(begin read write)로**
 - 테이블 이름은 모두 `qz_`로 시작. 공고 2.7.3항의 테이블·열 이름은 그대로 씀
 - AI: OpenRouter(서버에서만 호출)
 
@@ -30,4 +30,5 @@
 - 일부러 틀리게 만들지 않음(꾸민 사례는 -10점).
 
 ## 클로드가 틀린 사례 기록
-(작업하며 바로 적음)
+- 2026-12-13 ① **트랜잭션 풀러 읽기 전용 오류.** 클로드가 DB 연결을 트랜잭션 풀러(6543)로 정하고 `lib/db.ts`의 `tx()`를 평범한 `begin`으로 만듦(커밋 `27093de`, `56593d4`). 전체 흐름 자동 시험(`tests/e2e.mjs`) 중 출제자2의 네 번째 문항 저장이 `cannot execute SELECT FOR UPDATE in a read-only transaction`으로 실패하고, 화면에는 「막힘: 처리하지 못함」이 나옴. 증거: `report/evidence/e2e-local-1.txt`, `e2e-local-1-devlog.txt`(고치기 전 커밋 `fba4c75`). 같은 오류를 읽기 전용 세션에서 재현하고 `begin read write`면 성공함을 확인(`report/evidence/readonly-fix-check.txt`). 모든 쓰기를 `begin read write` 트랜잭션으로 바꿈(고친 커밋 `2fa9669`). 읽기 전용 설정을 누가 남겼는지는 확인하지 못함. 규칙을 알린 곳: 커밋 `95eaba7`의 공고 2.2절 1번(출제자는 문항을 등록할 수 있음).
+- 2026-12-13 ② **시험 스크립트의 잘못된 실패 판정.** 클로드가 만든 `tests/e2e.mjs`가 승인 직후 0.6초만 기다리고 승인 단추가 사라졌는지 확인해, 실제로는 승인된 5건(「저장함: 승인함」)을 FAIL로 판정함(`report/evidence/e2e-local-1.txt` A2 5줄). 화면이 바뀔 때까지 기다리게 고침(커밋 `2fa9669`).
