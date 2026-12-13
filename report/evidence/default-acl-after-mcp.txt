@@ -1,0 +1,12 @@
+be744d2 test: 배포 앱 전체 흐름 자동 시험 PASS 49, FAIL 0 기록, schema.sql에 기본 권한 회수 추가
+┌─────────┬──────────────────┬─────────────┬──────────────────────────────────────────────────────────────────────┐
+│ (index) │ creator          │ kind        │ browser_roles                                                        │
+├─────────┼──────────────────┼─────────────┼──────────────────────────────────────────────────────────────────────┤
+│ 0       │ 'postgres'       │ 'functions' │ ''                                                                   │
+│ 1       │ 'postgres'       │ 'sequences' │ ''                                                                   │
+│ 2       │ 'postgres'       │ 'tables'    │ ''                                                                   │
+│ 3       │ 'supabase_admin' │ 'functions' │ 'anon=X/supabase_admin authenticated=X/supabase_admin'               │
+│ 4       │ 'supabase_admin' │ 'sequences' │ 'anon=rwU/supabase_admin authenticated=rwU/supabase_admin'           │
+│ 5       │ 'supabase_admin' │ 'tables'    │ 'anon=arwdDxtm/supabase_admin authenticated=arwdDxtm/supabase_admin' │
+└─────────┴──────────────────┴─────────────┴──────────────────────────────────────────────────────────────────────┘
+postgres가 만들 객체에는 anon/authenticated 기본 권한 없음

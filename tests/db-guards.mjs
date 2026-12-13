@@ -53,6 +53,34 @@ await attempt('시작한 대회 지우기', 'delete from qz_contests where id = 
 await attempt('제출 전 응시에 결과 꾸며 넣기(빠른 시각·999점)',
   "update qz_attempts set submitted_at = started_at + interval '1 second', score = 999, is_late = false where id = (select min(id) from qz_attempts where submitted_at is null)");
 
+// 리뷰어 지적 B3: 제출 전 응시가 없을 때도 검사하려고, 되돌리는 트랜잭션 안에서 임시 응시를 만들고 결과를 꾸며 본다
+for (const [label, setSql] of [
+  ['임시 응시에 결과 꾸며 넣기(빠른 시각·999점)', "submitted_at = started_at + interval '1 second', score = 999, is_late = false"],
+  ['임시 응시(답안 0개)에 지금 시각으로 3점 제출', 'submitted_at = now(), score = 3, is_late = false'],
+  ['임시 응시에 제출 없이 점수만 넣기', 'score = 5'],
+]) {
+  await c.query('begin read write');
+  try {
+    const ins = await c.query(`
+      insert into qz_attempts (contest_id, player_id, question_order, choice_orders)
+      select c.id, p.user_id, '{}', '{}' from qz_contests c cross join qz_profiles p
+      where p.role = 'player' and not exists (select 1 from qz_attempts a where a.contest_id = c.id and a.player_id = p.user_id)
+      limit 1 returning id`);
+    if (!ins.rowCount) {
+      console.log(`(대상 없음) ${label}`);
+    } else {
+      await c.query(`update qz_attempts set ${setSql} where id = $1`, [ins.rows[0].id]);
+      open++;
+      console.log(`!! 뚫림  ${label}`);
+    }
+  } catch (e) {
+    blocked++;
+    console.log(`막힘  ${label} → ${e.message}`);
+  } finally {
+    await c.query('rollback');
+  }
+}
+
 // 리뷰어 지적 B1: 시퀀스 권한
 const seq = await c.query(`
   select c.relname, has_sequence_privilege('anon', c.oid, 'update') as anon_update,

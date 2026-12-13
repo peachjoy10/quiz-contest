@@ -1,0 +1,26 @@
+be744d2 test: 배포 앱 전체 흐름 자동 시험 PASS 49, FAIL 0 기록, schema.sql에 기본 권한 회수 추가
+막힘  응시자 역할을 setter로 → 막힘: 프로필(역할)은 바꾸거나 지울 수 없음
+막힘  표시 이름 바꾸기 → 막힘: 프로필(역할)은 바꾸거나 지울 수 없음
+막힘  시작한 대회의 문항 정답 바꾸기 → 막힘: 시작한 대회의 문항은 바꿀 수 없음
+막힘  시작한 대회에 문항 추가 → 막힘: 시작한 대회의 문항은 바꿀 수 없음
+막힘  시작한 대회의 문항 승인 취소 → 막힘: 시작한 대회의 문항은 바꿀 수 없음
+막힘  시작한 대회의 종료 시각 늘리기 → 막힘: 시작한 대회는 고칠 수 없음
+막힘  제출한 응시의 점수 올리기 → 막힘: 제출한 응시는 바꿀 수 없음
+막힘  제출한 응시를 미제출로 되돌리기 → 막힘: 제출한 응시는 바꿀 수 없음
+막힘  응시 시작 시각 늦추기(시간 벌기) → 막힘: 응시 정보는 바꿀 수 없음
+막힘  제출한 응시의 답안 바꾸기 → 막힘: 제출한 답안은 바꿀 수 없음
+(대상 없음) 제출 전 점수 미리 넣기
+막힘  같은 대회 두 번째 응시 → duplicate key value violates unique constraint "qz_attempts_once"
+막힘  대회 길이 3분 → new row for relation "qz_contests" violates check constraint "qz_contests_length"
+막힘  응시 기록 지우기(다시 응시하려고) → 막힘: 응시 기록은 지울 수 없음
+막힘  프로필 지우기(역할을 다시 고르려고) → 막힘: 프로필(역할)은 바꾸거나 지울 수 없음
+막힘  시작한 대회 지우기 → 막힘: 시작한 대회는 지울 수 없음
+(대상 없음) 제출 전 응시에 결과 꾸며 넣기(빠른 시각·999점)
+막힘  임시 응시에 결과 꾸며 넣기(빠른 시각·999점) → 막힘: 제출 결과가 서버 시각·답안과 맞지 않음
+막힘  임시 응시(답안 0개)에 지금 시각으로 3점 제출 → 막힘: 제출 결과가 서버 시각·답안과 맞지 않음
+막힘  임시 응시에 제출 없이 점수만 넣기 → 막힘: 점수는 제출할 때만 정해짐
+막힘  시퀀스 qz_attempts_id_seq 권한 → anon update false, authenticated usage false
+막힘  시퀀스 qz_contests_id_seq 권한 → anon update false, authenticated usage false
+막힘  시퀀스 qz_questions_id_seq 권한 → anon update false, authenticated usage false
+
+결과: 막힘 21, 뚫림 0
