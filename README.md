@@ -54,3 +54,25 @@ node --env-file=.env tests/e2e.mjs [주소]     # 전체 흐름 자동 시험(�
 node --env-file=.env tests/direct-access.mjs  # publishable 키 직접 접근 시험
 node --env-file=.env tests/db-guards.mjs      # DB 트리거 시험(되돌림)
 ```
+node --env-file=.env tests/onboarding.mjs [주소]   # 첫 로그인 뒤 역할 고르기·머리줄(일회용 @example.test 계정을 만듦)
+node --env-file=.env tests/default-acl.mjs    # 앞으로 만들 객체의 기본 권한 조회
+node tests/github-login.mjs [주소]            # 깃허브 로그인 단추 → 깃허브 인증 화면
+node --env-file=.env scripts/create-grader-accounts.mjs  # 채점용 계정 5개(비밀번호는 .env)
+```
+
+## 로그인
+
+- 깃허브 로그인: Supabase Auth의 GitHub provider(깃허브 OAuth 앱의 callback은 Supabase `/auth/v1/callback`). 로그인 뒤 `/auth/callback`에서 세션을 만들고, 처음이면 `/onboarding`에서 표시 이름과 역할을 한 번 고릅니다. 실패하면 첫 화면 `result`에 까닭이 보입니다.
+- 채점용 이메일·비밀번호 로그인: 계정 5개는 `scripts/create-grader-accounts.mjs`로 만들었고(가입 확인 메일 없이 바로 로그인), 역할은 DB(`qz_profiles.role`)에 정해 두었습니다.
+- 시험용으로 `e2e-new-…@example.test` 계정 몇 개가 있습니다(`tests/onboarding.mjs`가 만듦). 실제 사람의 계정이 아닙니다.
+
+## 시험 결과(증거 원문: `report/evidence/`)
+
+| 시험 | 결과 | 파일 |
+|---|---|---|
+| 배포 앱 전체 흐름(기본 기능·규칙, 채점용 계정 5개) | PASS 49, FAIL 0 | `e2e-deployed-2.txt` |
+| publishable 키로 DB 직접 읽기·쓰기 | 막힘 16 / 16 | `direct-access-2-final.txt` |
+| DB 트리거(서버 코드 버그 가정) | 막힘 21 / 21 | `db-guards-4-final.txt` |
+| 깃허브 로그인 단추 | 깃허브 인증 화면으로 이어짐 | `github-login-deployed.txt` |
+
+클로드가 틀린 사례와 고친 커밋은 `CLAUDE.md`의 「클로드가 틀린 사례 기록」에 있습니다.
