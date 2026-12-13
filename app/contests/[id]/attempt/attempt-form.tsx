@@ -45,9 +45,18 @@ export function AttemptForm(props: {
   }, [props.secondsLeft]);
 
   // 응시 화면을 벗어난 횟수 기록(막지 않고 기록만 함). 탭 전환과 창 전환을 한 번으로 셈.
+  // 새로 고침·주소 이동 때도 브라우저가 pagehide 다음에 visibilitychange(hidden)를 보내므로,
+  // 페이지를 떠나는 중에는 세지 않는다(공고 2.2-8은 다른 탭·창으로 옮겨 간 것만 셈).
   useEffect(() => {
+    let unloading = false;
+    const onPageHide = () => {
+      unloading = true;
+    };
+    const onPageShow = () => {
+      unloading = false;
+    };
     const leave = () => {
-      if (away.current || doneRef.current) return;
+      if (unloading || away.current || doneRef.current) return;
       away.current = true;
       // 화면 안내는 바로 올리고(서버 요청은 차례로 처리되어 늦을 수 있음), 서버가 센 값이 오면 큰 쪽으로 맞춘다.
       setLeaves((l) => l + 1);
@@ -59,10 +68,16 @@ export function AttemptForm(props: {
       if (document.visibilityState === "visible" && document.hasFocus()) away.current = false;
     };
     const onVis = () => (document.visibilityState === "hidden" ? leave() : back());
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("beforeunload", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("blur", leave);
     window.addEventListener("focus", back);
     return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("beforeunload", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("blur", leave);
       window.removeEventListener("focus", back);
