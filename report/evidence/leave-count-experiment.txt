@@ -1,0 +1,34 @@
+dc00cb8 fix: 깃허브 로그인이 실패하면 까닭을 첫 화면 result에 보임(조용히 첫 화면으로 돌아가던 문제)
+가: visibility hidden→visible 2번      지금 코드 2 번 / 고친 코드 2 번 (hasFocus=true)
+나: blur→focus 2번                     지금 코드 2 번 / 고친 코드 2 번 (hasFocus=true)
+다: blur+hidden → visible+focus 2번    지금 코드 2 번 / 고친 코드 2 번 (hasFocus=true)
+라: hidden+blur → focus+visible 2번    지금 코드 2 번 / 고친 코드 2 번 (hasFocus=true)
+[eval]:3
+const url='file:///'+process.argv[1].replace(/\/g,'/');await p.goto(url);await p.evaluate(()=>sessionStorage.setItem('log','[]'));await p.reload();
+                                             ^^^^^^^
+Expected ',', got 'string literal'
+
+SyntaxError: missing ) after argument list
+    at makeContextifyScript (node:internal/vm:194:14)
+    at compileScript (node:internal/process/execution:388:10)
+    at evalTypeScript (node:internal/process/execution:260:22)
+    at node:internal/main/eval_string:71:3
+
+Node.js v24.20.0
+C:\Users\지유\AppData\Local\Temp\claude\7c45988b4441290f\ffb78905-348a-4a57-b2b3-4d1265869816\scratchpad\reload-exp.cjs:5
+  const url = 'file:///' + process.argv[3].split('\').join('/');
+                                                             ^^^
+
+SyntaxError: Invalid or unexpected token
+    at wrapSafe (node:internal/modules/cjs/loader:1861:18)
+    at Module._compile (node:internal/modules/cjs/loader:1903:20)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v24.20.0
+새로 고침 1번 뒤 기록된 이벤트: ["beforeunload","pagehide","visibilitychange:hidden"]
+다른 주소로 이동 1번 뒤 누적: ["beforeunload","pagehide","visibilitychange:hidden","beforeunload","pagehide","visibilitychange:hidden"]
