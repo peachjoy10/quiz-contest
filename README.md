@@ -53,7 +53,6 @@ node --env-file=.env scripts/db-apply.mjs     # db/schema.sql 적용
 node --env-file=.env tests/e2e.mjs [주소]     # 전체 흐름 자동 시험(약 15분)
 node --env-file=.env tests/direct-access.mjs  # publishable 키 직접 접근 시험
 node --env-file=.env tests/db-guards.mjs      # DB 트리거 시험(되돌림)
-```
 node --env-file=.env tests/onboarding.mjs [주소]   # 첫 로그인 뒤 역할 고르기·머리줄(일회용 @example.test 계정을 만듦)
 node --env-file=.env tests/default-acl.mjs    # 앞으로 만들 객체의 기본 권한 조회
 node tests/github-login.mjs [주소]            # 깃허브 로그인 단추 → 깃허브 인증 화면
